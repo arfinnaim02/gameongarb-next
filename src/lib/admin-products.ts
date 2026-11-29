@@ -22,6 +22,26 @@ import {
    PRISMA INCLUDE
    ========================================================= */
 
+export function isRemovedProductVariant(variant: { attributes: Prisma.JsonValue }) {
+  const { attributes } = variant;
+  return (
+    attributes !== null &&
+    typeof attributes === "object" &&
+    !Array.isArray(attributes) &&
+    attributes.removedFromProduct === true
+  );
+}
+
+export function removedProductVariantAttributes(
+  attributes: Prisma.JsonValue,
+): Prisma.InputJsonObject {
+  const existing =
+    attributes !== null && typeof attributes === "object" && !Array.isArray(attributes)
+      ? attributes
+      : {};
+  return { ...existing, removedFromProduct: true };
+}
+
 export const adminProductInclude =
   Prisma.validator<Prisma.ProductInclude>()({
     images: {
@@ -412,6 +432,8 @@ export const productEditorSchema =
               sku,
             );
 
+            if (!variant.active) return;
+
             const combination =
               `${variant.color.trim().toLowerCase()}::${variant.size
                 .trim()
@@ -432,7 +454,7 @@ export const productEditorSchema =
                 ],
 
                 message:
-                  "Duplicate size/color combinations are not allowed.",
+                  "Active variants must have unique size/color combinations.",
               });
             }
 
@@ -722,9 +744,14 @@ export function serializeAdminProduct(
         }),
       ),
 
+    removedVariantSkus: product.variants
+      .filter(isRemovedProductVariant)
+      .map((variant) => variant.sku),
+
     variants:
-      product.variants.map(
-        (variant) => ({
+      product.variants
+        .filter((variant) => !isRemovedProductVariant(variant))
+        .map((variant) => ({
           id:
             variant.id,
 
