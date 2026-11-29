@@ -28,6 +28,8 @@ import {
 
 import {
   adminProductInclude,
+  isRemovedProductVariant,
+  removedProductVariantAttributes,
   normalizeProductImages,
   productEditorSchema,
   serializeAdminProduct,
@@ -148,9 +150,13 @@ export async function PATCH(
         },
       });
 
+    const editableVariants = existing.variants.filter(
+      (variant) => !isRemovedProductVariant(variant),
+    );
+
     const existingVariantIds =
       new Set(
-        existing.variants.map(
+        editableVariants.map(
           (
             variant,
           ) =>
@@ -343,7 +349,7 @@ export async function PATCH(
 
           for (
             const current
-            of existing.variants
+            of editableVariants
           ) {
             const incoming =
               input.variants.find(
@@ -379,7 +385,7 @@ export async function PATCH(
 
           for (
             const current
-            of existing.variants
+            of editableVariants
           ) {
             const incoming =
               input.variants.find(
@@ -419,6 +425,7 @@ export async function PATCH(
                   data: {
                     active:
                       false,
+                    attributes: removedProductVariantAttributes(current.attributes),
                   },
                 });
               } else {
