@@ -1605,21 +1605,6 @@ export function ProductManager({
                 ) =>
                   product.variants,
               )
-              .filter(
-                (
-                  variant,
-                ) =>
-                  !editingProduct ||
-                  !editingProduct
-                    .variants
-                    .some(
-                      (
-                        currentVariant,
-                      ) =>
-                        currentVariant.id ===
-                        variant.id,
-                    ),
-              )
               .map(
                 (
                   variant,
@@ -1629,6 +1614,12 @@ export function ProductManager({
                     .toUpperCase(),
               ),
           );
+
+        for (const product of products) {
+          for (const sku of product.removedVariantSkus ?? []) {
+            usedSkus.add(sku.trim().toUpperCase());
+          }
+        }
 
         preserved.forEach(
           (

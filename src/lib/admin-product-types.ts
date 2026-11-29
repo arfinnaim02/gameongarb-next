@@ -138,6 +138,7 @@ export type AdminProductRecord = {
   images:
     AdminProductImage[];
 
+  removedVariantSkus?: string[];
   variants:
     AdminProductVariant[];
 

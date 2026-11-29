@@ -20,6 +20,7 @@ import {
 
 import {
   adminProductInclude,
+  isRemovedProductVariant,
   normalizeProductImages,
   productEditorSchema,
   serializeAdminProduct,
@@ -182,7 +183,9 @@ export async function POST(
 
             variants: {
               create:
-                source.variants.map(
+                source.variants
+                  .filter((variant) => !isRemovedProductVariant(variant))
+                  .map(
                   (
                     variant,
                     index,
